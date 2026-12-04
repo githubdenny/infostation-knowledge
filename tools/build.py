@@ -1,4 +1,5 @@
 """Validate the append-only catalogue and render small static device packets."""
+import argparse
 import csv
 import html
 import json
@@ -30,7 +31,10 @@ def read_catalog(lines):
 entries = read_catalog(CATALOG.read_text().splitlines())
 assert entries, "catalogue is empty"
 # Published IDs are line positions. Keep the published prefix byte-for-byte.
-previous = subprocess.run(["git", "show", "HEAD:catalog.tsv"], cwd=BASE,
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--base", default="HEAD")
+base = parser.parse_args().base
+previous = subprocess.run(["git", "show", f"{base}:catalog.tsv"], cwd=BASE,
                           capture_output=True, text=True)
 if previous.returncode == 0:
     assert entries[:len(read_catalog(previous.stdout.splitlines()))] == read_catalog(previous.stdout.splitlines()), "append new entries at the end"
